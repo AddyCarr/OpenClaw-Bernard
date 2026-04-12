@@ -34,6 +34,14 @@ else
     fi
 fi
 
+# Set up git credential helper for this push immediately after ensuring remote is correct
+if [ -z "$GITHUB_TOKEN" ]; then
+    echo "Error: GITHUB_TOKEN is not set. Cannot perform Git operations." >&2
+    exit 1
+fi
+git config --local credential.helper "!f() { echo \"username=${REPO_USER}\\npassword=${GITHUB_TOKEN}\"; }; f"
+
+
 # Fetch and rebase to ensure we are up-to-date before committing
 echo "Fetching latest changes and rebasing..."
 git fetch origin
@@ -59,10 +67,9 @@ CHANGELOG_ENTRY="## v${NEW_VERSION} - $(date '+%d-%m-%Y %H:%M:%S %Z')
 echo "$CHANGELOG_ENTRY" | cat - CHANGELOG.md > temp_changelog.md && mv temp_changelog.md CHANGELOG.md
 echo "Updated CHANGELOG.md with v${NEW_VERSION}."
 
-# Add relevant files to Git
-echo "Adding relevant files to Git..."
-git add "*.md" "memory/" "skills/" "scripts/" ".gitignore" "backup_and_optimize.sh" "SOUL.md" "USER.md" "IDENTITY.md" "TOOLS.md" "AGENTS.md" "HEARTBEAT.md"
-git add .openclaw/ # This will include config.yaml and other important files
+# Add all relevant files to Git
+echo "Adding all relevant files to Git..."
+git add . 
 
 # Commit changes
 COMMIT_MESSAGE="v${NEW_VERSION}: ${TITLE}"
@@ -77,4 +84,7 @@ git tag "v${NEW_VERSION}"
 echo "Calling git_push.sh to push changes to GitHub..."
 ./git_push.sh
 
-echo "Backup and optimization script finished (push to GitHub is currently disabled)."
+# Unset the credential helper immediately after push
+git config --local --unset credential.helper
+
+echo "Backup and optimization script finished."
