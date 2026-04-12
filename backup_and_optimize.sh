@@ -41,12 +41,27 @@ if [ -z "$GITHUB_TOKEN" ]; then
 fi
 git config --local credential.helper "!f() { echo \"username=${REPO_USER}\\npassword=${GITHUB_TOKEN}\"; }; f"
 
+# Stash any local changes before rebase to ensure a clean working directory
+UNSTAGED_CHANGES=$(git status --porcelain)
+SHOULD_STASH=false
+if [ -n "$UNSTAGED_CHANGES" ]; then
+    echo "Stashing local changes before rebase..."
+    git stash push -m "Automated stash for rebase"
+    SHOULD_STASH=true
+fi
+
 # Fetch and rebase to ensure we are up-to-date before modifying local files
 echo "Fetching latest changes and rebasing..."
 git fetch origin
 git rebase origin/$GIT_BRANCH
 
-# Determine next semantic version (moved after rebase)
+# Apply stashed changes if any were stashed
+if [ "$SHOULD_STASH" = true ]; then
+    echo "Applying stashed changes..."
+    git stash pop
+fi
+
+# Determine next semantic version
 CURRENT_VERSION=$(git tag --sort=v:refname | tail -n 1 | sed 's/^v//')
 if [ -z "$CURRENT_VERSION" ]; then
     NEW_VERSION="0.1.0"
@@ -59,7 +74,7 @@ else
 fi
 echo "New version will be v${NEW_VERSION}"
 
-# Update CHANGELOG.md (moved after rebase)
+# Update CHANGELOG.md
 CHANGELOG_ENTRY="## v${NEW_VERSION} - $(date '+%d-%m-%Y %H:%M:%S %Z')
 - ${TITLE}
 "
