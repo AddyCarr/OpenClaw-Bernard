@@ -65,7 +65,7 @@ git add "*.md" "memory/" "skills/" "scripts/" ".gitignore" "backup_and_optimize.
 git add .openclaw/ # This will include config.yaml and other important files
 
 # Commit changes
-COMMIT_MESSAGE="v${NEW_VERSION}: Automated system backup and optimization"
+COMMIT_MESSAGE="v${NEW_VERSION}: ${TITLE}"
 echo "Committing changes with message: "$COMMIT_MESSAGE""
 git commit -m "$COMMIT_MESSAGE"
 
