@@ -41,13 +41,12 @@ if [ -z "$GITHUB_TOKEN" ]; then
 fi
 git config --local credential.helper "!f() { echo \"username=${REPO_USER}\\npassword=${GITHUB_TOKEN}\"; }; f"
 
-
-# Fetch and rebase to ensure we are up-to-date before committing
+# Fetch and rebase to ensure we are up-to-date before modifying local files
 echo "Fetching latest changes and rebasing..."
 git fetch origin
 git rebase origin/$GIT_BRANCH
 
-# Determine next semantic version
+# Determine next semantic version (moved after rebase)
 CURRENT_VERSION=$(git tag --sort=v:refname | tail -n 1 | sed 's/^v//')
 if [ -z "$CURRENT_VERSION" ]; then
     NEW_VERSION="0.1.0"
@@ -60,7 +59,7 @@ else
 fi
 echo "New version will be v${NEW_VERSION}"
 
-# Update CHANGELOG.md
+# Update CHANGELOG.md (moved after rebase)
 CHANGELOG_ENTRY="## v${NEW_VERSION} - $(date '+%d-%m-%Y %H:%M:%S %Z')
 - ${TITLE}
 "
