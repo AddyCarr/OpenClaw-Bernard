@@ -216,3 +216,12 @@ The goal: Be helpful without being annoying. Check in a few times a day, do usef
 ## Make It Yours
 
 This is a starting point. Add your own conventions, style, and rules as you figure out what works.
+
+## 🤖 Cron Triggers
+
+When a cron job sends you a message to run a script, execute it automatically without asking:
+
+- **"backup_and_optimize.sh"** → Run `./backup_and_optimize.sh` in the workspace
+- Generic script requests → Execute if safe, log output
+
+Do not ask for confirmation — just run it and report the result.
