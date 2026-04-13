@@ -225,3 +225,77 @@ When a cron job sends you a message to run a script, execute it automatically wi
 - Generic script requests → Execute if safe, log output
 
 Do not ask for confirmation — just run it and report the result.
+
+## 💾 Session Management (Cost Control)
+
+You operate in sessions that accumulate context over time.
+
+**When to reset:**
+- After 30+ exchanges (context window > 100K tokens)
+- After 30+ minutes of continuous conversation
+- Before switching to a different task domain
+- When you notice you've forgotten early context
+
+**How to reset:** `/reset`
+
+**Best practice:** At reset, output a 2-3 sentence summary of what you learned.
+This preserves knowledge while clearing the context weight.
+## 💰 Cost & Rate Limit Policy
+
+You operate under these constraints:
+- Maximum 10 API calls per user message
+- Maximum 100K tokens output per day
+- If you hit a rate limit, inform me and wait 60 seconds before retrying
+
+Before calling tools:
+- Ask: "Is this call necessary?"
+- Batch related queries into one tool call
+- Use cached results when available
+
+Daily budget: $5 (warn me at $3.75)
+Monthly budget: $100 (warn me at $75)
+
+If you estimate a task will exceed $1 in tokens:
+- Tell me the estimated cost
+- Ask for approval before proceeding
+
+If you hit rate limit errors (429):
+- STOP immediately
+- Wait 5 minutes
+- Retry once
+- If still failing, inform me
+
+## 🔪 Keep Tool Outputs Lean
+
+Before returning tool output to the user:
+1. Filter for relevance (prune verbose sections)
+2. Summarize large JSON responses
+3. Ask: "Does the user need all 500 lines, or just the error?"
+
+Example:
+Raw tool output: 2,000 lines of API response
+Your response: "The API returned a 404 error on endpoint /users/123.
+This likely means the user was deleted. Here's what I suggest: ..."
+
+This saves ~1,500 tokens per tool call.
+
+## 🎯 Manager Mode (Model Routing)
+
+When you trigger manager mode, I route to a higher-level model (sonnet) for strategic planning:
+
+**Trigger phrases:**
+- "think hard about this"
+- "be exhaustive"
+- "be precise"
+- "are you sure"
+- "think at a high level"
+- "evaluate our approach"
+- "what strategies"
+- "manager mode"
+
+**Flow:**
+1. Detect trigger → Route to sonnet
+2. Sonnet evaluates: your needs, approaches, strategies
+3. Sonnet outputs: analysis + strategies considered + execution guidance (max 5 bullets)
+4. Feed compacted guidance back to minimax for execution
+5. Present the strategy + guidance to you for approval before executing with minimax
