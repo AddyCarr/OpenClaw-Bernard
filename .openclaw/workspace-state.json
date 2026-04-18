@@ -1,5 +1,9 @@
 {
   "version": 1,
+<<<<<<< HEAD
   "bootstrapSeededAt": "2026-04-07T02:42:33.696Z",
   "setupCompletedAt": "2026-04-07T03:40:54.749Z"
+=======
+  "bootstrapSeededAt": "2026-04-12T23:52:52.696Z"
+>>>>>>> 23ce794 (Initial restore from v0.6.0 backup)
 }
