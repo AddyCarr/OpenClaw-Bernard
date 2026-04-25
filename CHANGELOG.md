@@ -1,3 +1,6 @@
+## v0.8.0 - 26-04-2026 02:00:09 +08
+- Automated system backup and optimization.
+
 ## v0.7.0 - 19-04-2026 02:00:07 +08
 - Automated system backup and optimization.
 
